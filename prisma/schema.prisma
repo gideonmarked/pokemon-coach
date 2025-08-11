@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String           @id @default(cuid())
+  createdAt    DateTime         @default(now())
+  collections  CollectionCard[]
+  decks        Deck[]
+}
+
+model Card {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  type      String?
+  subtype   String?
+  imageUrl  String?
+  createdAt DateTime @default(now())
+  collections CollectionCard[]
+  deckCards   DeckCard[]
+}
+
+model CollectionCard {
+  id      String @id @default(cuid())
+  userId  String
+  cardId  String
+  count   Int    @default(1)
+
+  user    User   @relation(fields: [userId], references: [id])
+  card    Card   @relation(fields: [cardId], references: [id])
+
+  @@unique([userId, cardId])
+}
+
+model Deck {
+  id        String    @id @default(cuid())
+  userId    String
+  name      String
+  format    String
+  cards     DeckCard[]
+  createdAt DateTime  @default(now())
+
+  user      User @relation(fields: [userId], references: [id])
+}
+
+model DeckCard {
+  id      String @id @default(cuid())
+  deckId  String
+  cardId  String
+  count   Int
+
+  deck    Deck @relation(fields: [deckId], references: [id])
+  card    Card @relation(fields: [cardId], references: [id])
+
+  @@unique([deckId, cardId])
+}
